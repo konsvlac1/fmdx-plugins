@@ -14,6 +14,7 @@ Six free plugins that help you run a public FM-DX tuner:
 | 🛡️ **Chat Filter** | Checks every chat message **before anyone sees it**. Messages with bad words (Greek, Greeklish and English) are not sent, and only the sender sees a short note; their text goes back into the chat box so they can fix it. It also stops **spam links** (links to your own site and to sites you allow, like fmdx.org, are fine), the same message sent again and again, and mutes a sender for a while after a few blocked messages. It knows hundreds of words and phrases (curses like "go to hell" in Greek and English, in any spelling) and leaves normal words alone. In its Setup tab you add your own words or phrases (and remove them again) with one click; the built-in bad words always stay. You can also choose "send it with \*\*\* instead", test a message, and see and mute senders. Bad words are stopped for admins too (can be switched off); links, repeats and mutes never apply to admins. |
 | 🛰️ **Antenna Advisor** | For tuners with **two or more antennas**: compares them on the frequency you are tuned to and tells you which one receives best (signal, RDS, stereo). It briefly switches each antenna, measures, then puts yours back. You can also run a **full-band scan** that compares the antennas on every station with signal and builds a best‑antenna‑per‑frequency map, and **delete** saved comparisons (one or all). Repeat tests keep a small tally (e.g. *won 7/8*) so you can see if a winner is stable. Only you (the admin) start a comparison or scan; listeners simply see the recommended antenna. On a single‑antenna tuner it stays hidden. |
 | 📻 **DX Watch** | Watches your receiver's **own live decodes** and alerts you when a station you care about is received — a **PI code**, a **frequency**, or **any new station** you have never heard. Alerts show on the page and can go to **Discord** and **Telegram**, with a cooldown so the same catch isn't repeated. Read‑only: it never changes the tuner. |
+| 🔒 **Bandwidth Lock** | Keeps the **IF bandwidth** control for logged-in users only (tuner password or admin). Public listeners keep tuning normally, but the bandwidth button is greyed out for them and any bandwidth change they try is ignored — so no one can park your tuner on a narrow filter (e.g. 72 kHz) and leave it there during a strong opening. One switch in its Setup tab turns it on or off. (Leave the main **bandwidth switch** on in FM-DX settings, so logged-in users can still change it.) |
 
 Each plugin gets its own tab in the **Setup** page (admin panel).
 
@@ -58,6 +59,7 @@ Pick the name from this table:
 | 🛡️ Chat Filter | `ChatFilter` |
 | 🛰️ Antenna Advisor | `AntennaAdvisor` |
 | 📻 DX Watch | `DXWatch` |
+| 🔒 Bandwidth Lock | `BandwidthLock` |
 
 Example with Chat Filter (write another name from the table instead, if you want another plugin):
 

@@ -11,7 +11,7 @@
 // (backups: server/index.js.before-plugin-filter, server/chat.js.before-chat-filter). Safe to run twice.
 const fs = require('fs');
 const path = require('path');
-const ALL = ['StationLog', 'ListenerInsights', 'FairShare', 'ChatFilter', 'AntennaAdvisor', 'DXWatch'];
+const ALL = ['StationLog', 'ListenerInsights', 'FairShare', 'ChatFilter', 'AntennaAdvisor', 'DXWatch', 'BandwidthLock'];
 const args = process.argv.slice(2);
 const uninstall = args.includes('--uninstall');
 const dir = args.find(a => !a.startsWith('--') && !ALL.includes(a));
@@ -34,7 +34,10 @@ if (uninstall) {
         const x = path.join(pdir, f);
         if (fs.existsSync(x)) { fs.rmSync(x, { recursive: true, force: true }); console.log('  - removed plugins/' + f); }
     }
-    if (plugins.includes('FairShare') && fairHook.uninstall(indexJs)) console.log('  - removed the plugin command filter line from server/index.js');
+    // The command filter line is shared by Fair Tuner Sharing and Bandwidth Lock: only remove it once
+    // neither of them is left on disk.
+    const cmdFilterUser = ['FairShare', 'BandwidthLock'].some(p => fs.existsSync(path.join(pdir, p)));
+    if ((plugins.includes('FairShare') || plugins.includes('BandwidthLock')) && !cmdFilterUser && fairHook.uninstall(indexJs)) console.log('  - removed the plugin command filter line from server/index.js');
     if (plugins.includes('ChatFilter') && chatHook.uninstall(chatJs)) console.log('  - removed the plugin chat filter line from server/chat.js');
     console.log('\n  Done. Restart FM-DX Webserver.\n');
     process.exit(0);
@@ -46,10 +49,10 @@ for (const p of plugins) {
     for (const f of fs.readdirSync(path.join(__dirname, p))) fs.copyFileSync(path.join(__dirname, p, f), path.join(pdir, p, f));
     console.log(`  ✓ ${p} copied to plugins/${p}`);
 }
-if (plugins.includes('FairShare')) {
+if (plugins.includes('FairShare') || plugins.includes('BandwidthLock')) {
     const r = fairHook.install(indexJs);
     if (r === 'already') console.log('  ✓ server/index.js already has the plugin command filter line');
-    else if (r === 'unknown') console.log('  ! this FM-DX version looks different (made for FM-DX 1.4.x); server/index.js was not changed.\n  Station Log and Listener Insights work anyway; Fair Tuner Sharing will do nothing.');
+    else if (r === 'unknown') console.log('  ! this FM-DX version looks different (made for FM-DX 1.4.x); server/index.js was not changed.\n  The other plugins work anyway; Fair Tuner Sharing / Bandwidth Lock will do nothing.');
     else console.log('  ✓ server/index.js: plugin command filter line added (backup: server/index.js.before-plugin-filter)');
 }
 if (plugins.includes('ChatFilter')) {
