@@ -4,7 +4,7 @@
 
 🇬🇷 [Οδηγίες στα ελληνικά](README.el.md)
 
-Six free plugins that help you run a public FM-DX tuner:
+Eight free plugins that help you run a public FM-DX tuner:
 
 | Plugin | What it does for you |
 |---|---|
@@ -15,6 +15,7 @@ Six free plugins that help you run a public FM-DX tuner:
 | 🛰️ **Antenna Advisor** | For tuners with **two or more antennas**: compares them on the frequency you are tuned to and tells you which one receives best (signal, RDS, stereo). It briefly switches each antenna, measures, then puts yours back. You can also run a **full-band scan** that compares the antennas on every station with signal and builds a best‑antenna‑per‑frequency map, and **delete** saved comparisons (one or all). Repeat tests keep a small tally (e.g. *won 7/8*) so you can see if a winner is stable. Only you (the admin) start a comparison or scan; listeners simply see the recommended antenna. On a single‑antenna tuner it stays hidden. |
 | 📻 **DX Watch** | Watches your receiver's **own live decodes** and alerts you when a station you care about is received — a **PI code**, a **frequency**, or **any new station** you have never heard. Alerts show on the page and can go to **Discord** and **Telegram**, with a cooldown so the same catch isn't repeated. Read‑only: it never changes the tuner. |
 | 🔒 **Bandwidth Lock** | Keeps the **IF bandwidth** control for logged-in users only (tuner password or admin). Public listeners keep tuning normally, but the bandwidth button is greyed out for them and any bandwidth change they try is ignored — so no one can park your tuner on a narrow filter (e.g. 72 kHz) and leave it there during a strong opening. One switch in its Setup tab turns it on or off. (Leave the main **bandwidth switch** on in FM-DX settings, so logged-in users can still change it.) |
+| ⏸️ **Idle Audio** | Saves power when nobody is listening: it **pauses the audio encoder** (FFmpeg) whenever the audio stream has no listeners, and resumes it **instantly** when someone connects. On a Raspberry Pi this frees roughly a third of a CPU core (and the heat that goes with it) while the tuner sits idle. Only the audio encoder is paused — tuning, RDS and the website keep working, the sound card stays open so resume is glitch-free, and it always resumes on shutdown. In its Setup tab you turn it on/off and choose the idle delay. Linux only; on other systems it stays dormant. |
 
 Each plugin gets its own tab in the **Setup** page (admin panel).
 
@@ -60,6 +61,7 @@ Pick the name from this table:
 | 🛰️ Antenna Advisor | `AntennaAdvisor` |
 | 📻 DX Watch | `DXWatch` |
 | 🔒 Bandwidth Lock | `BandwidthLock` |
+| ⏸️ Idle Audio | `IdleAudio` |
 
 Example with Chat Filter (write another name from the table instead, if you want another plugin):
 

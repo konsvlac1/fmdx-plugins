@@ -9,5 +9,6 @@ cat src/setup-tab.js src/stationlog.js > StationLog/stationlog.js
 [ -f src/antennaadvisor.js ] && cat src/setup-tab.js src/antennaadvisor.js > AntennaAdvisor/antennaadvisor.js
 [ -f src/dxwatch.js ] && cat src/setup-tab.js src/dxwatch.js > DXWatch/dxwatch.js
 [ -f src/bandwidthlock.js ] && cat src/setup-tab.js src/bandwidthlock.js > BandwidthLock/bandwidthlock.js
-for f in StationLog/stationlog.js ListenerInsights/insights.js FairShare/fairshare.js ChatFilter/chatfilter.js ChatFilter/words.js ChatFilter/chatfilter_server.js AntennaAdvisor/antennaadvisor.js AntennaAdvisor/antennaadvisor_server.js DXWatch/dxwatch.js DXWatch/dxwatch_server.js BandwidthLock/bandwidthlock.js BandwidthLock/bandwidthlock_server.js; do [ -f "$f" ] && node --check "$f"; done
+[ -f src/idleaudio.js ] && cat src/setup-tab.js src/idleaudio.js > IdleAudio/idleaudio.js
+for f in StationLog/stationlog.js ListenerInsights/insights.js FairShare/fairshare.js ChatFilter/chatfilter.js ChatFilter/words.js ChatFilter/chatfilter_server.js AntennaAdvisor/antennaadvisor.js AntennaAdvisor/antennaadvisor_server.js DXWatch/dxwatch.js DXWatch/dxwatch_server.js BandwidthLock/bandwidthlock.js BandwidthLock/bandwidthlock_server.js IdleAudio/idleaudio.js IdleAudio/idleaudio_server.js; do [ -f "$f" ] && node --check "$f"; done
 echo built
