@@ -11,6 +11,15 @@
 // instant and glitch-free. FM-DX's "frozen FFmpeg" watchdog is driven by FFmpeg's own
 // stderr, and a stopped process emits none, so pausing never trips it.
 //
+// Leak guard: while the encoder is stopped it does not read its stdin, but FM-DX keeps
+// feeding it captured PCM. On a server whose audio pipeline does not bound that write,
+// the PCM queues in memory without limit over a long idle period (a real ~1 GB/h leak).
+// So on load we wrap each audio provider's PCM-write to DROP samples whenever the
+// encoder's stdin is not draining (its write backlog passes a small cap) or is gone.
+// Nobody is listening while paused, so nothing audible is lost, and writes resume the
+// instant the encoder drains after SIGCONT. The guard is idempotent and never touches
+// the capture, so the glitch-free-resume guarantee above is unaffected.
+//
 // Fail-safe by design:
 //   - Linux only (uses POSIX stop/continue signals). On any other OS it stays dormant.
 //   - It only acts if it can positively identify EXACTLY ONE FM-DX audio FFmpeg among
@@ -62,6 +71,33 @@ function listeners() {
     }
     return n;
   } catch (_) { return null; }
+}
+
+// ---------- leak guard: bound the PCM queue into the encoder ----------
+// Wrap each fallback provider's InsertData so it drops PCM while the encoder is not
+// draining its stdin (i.e. we stopped it, or a pipe stalled). Idempotent; re-applied
+// each tick so it also covers providers created/recreated after we loaded.
+const PCM_QUEUE_CAP = 1 << 20; // 1 MB ~= 5 s of 48 kHz / 16-bit / stereo PCM
+let guardedCount = 0;
+function guardProviders() {
+  try {
+    const S = audioServer && audioServer.Server;
+    if (!S || !S.FallbackProvider) return;
+    for (const fmt of Object.keys(S.FallbackProvider)) {
+      const prov = S.FallbackProvider[fmt];
+      if (!prov || prov.__idleAudioGuarded || typeof prov.InsertData !== 'function') continue;
+      const orig = prov.InsertData.bind(prov);
+      prov.InsertData = function (buffer) {
+        const stdin = prov.Process && prov.Process.stdin;
+        if (!stdin || stdin.destroyed || stdin.writable === false) return;
+        if (stdin.writableLength > PCM_QUEUE_CAP) return; // encoder not draining -> drop
+        try { return orig(buffer); } catch (_) { /* EPIPE: encoder gone, ignore */ }
+      };
+      prov.__idleAudioGuarded = true;
+      guardedCount++;
+      logInfo(`${TITLE} leak guard installed on the ${fmt} audio feed.`);
+    }
+  } catch (_) { /* never break the server over this */ }
 }
 
 // ---------- find the FM-DX audio ffmpeg among OUR descendants (/proc) ----------
@@ -121,6 +157,7 @@ function hookConnect() {
 function tick() {
   if (!isLinux) { if (!warnedUnsupported) { logWarn(`${TITLE} only works on Linux; staying dormant on ${process.platform}.`); warnedUnsupported = true; } return; }
   if (!hooked) hookConnect();
+  guardProviders();   // keep the PCM-drop guard installed (covers (re)created providers)
   if (!cfg.enabled) { resume('plugin disabled'); return; }
   const n = listeners();
   if (n === null) { resume('listener count unavailable'); return; }   // fail-safe
